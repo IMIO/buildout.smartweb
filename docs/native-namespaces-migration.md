@@ -5,12 +5,12 @@ from old-style namespace packages: where each package stands, what's left to
 do, and how to migrate one. What changed in each package, and its gotchas:
 [package details](native-namespaces-packages.md).
 
-Last updated: 2026-11-27.
+Last updated: 2026-11-30.
 
 ## Status
 
 **33 pinned** (26 migrated, 7 bumped) · **1 merged**, not released · **3 PRs
-open** · **3 branches pushed**, no PR yet · **1 not started** (doesn't block
+open** · **4 branches pushed**, no PR yet · **1 not started** (doesn't block
 Plone 6.2.3)
 
 ✅ done · ⬜ to do · ➖ not applicable · 🚧 its pinned release calls
@@ -46,6 +46,7 @@ Plone 6.2.3)
 | [iaweb.privacy](native-namespaces-packages.md#iawebprivacy) | ✅ | ✅ | [#2](https://github.com/IMIO/iaweb.privacy/pull/2) | ✅ | 2.0.0 | ✅ |
 | [imio.gdpr](native-namespaces-packages.md#imiogdpr) | ✅ | ✅ | [#5](https://github.com/IMIO/imio.gdpr/pull/5) | ✅ | 2.0.0 | ✅ |
 | [imio.helpers](native-namespaces-packages.md#imiohelpers) 🚧 | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
+| [imio.omnia.assistant](native-namespaces-packages.md#imioomniaassistant) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
 | [imio.omnia.core](native-namespaces-packages.md#imioomniacore) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
 | [imio.omnia.tinymce](native-namespaces-packages.md#imioomniatinymce) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
 | [imio.pyutils](native-namespaces-packages.md#imiopyutils) | ✅ | ✅ | [#4](https://github.com/IMIO/imio.pyutils/pull/4) | ✅ | 1.3.0 | ✅ |
@@ -109,7 +110,7 @@ plone.observability serves `@@metrics`, so they are removed
 
 Rows with ⬜ in the PR column, and open questions on existing PRs:
 
-- [ ] imio.omnia.core, imio.omnia.tinymce (IMIO)
+- [ ] imio.omnia.assistant, imio.omnia.core, imio.omnia.tinymce (IMIO)
 - [ ] imio.helpers, once its maintainers agree on a 1.3.x maintenance branch
   for the other iMio applications
 - [ ] collective.instancebehavior
@@ -129,8 +130,10 @@ release can't depend on a git branch, so the order matters:
   tox by the 2.0.0 release.
 - [ ] Replace the collective.behavior.talcondition `plone62` branch (now
   deleted) in imio.helpers' `test-6.2.cfg` by the 2.0.0 release.
-- [ ] imio.omnia.core and imio.omnia.tinymce together (shared `imio.omnia`
-  namespace).
+- [ ] imio.omnia.core, imio.omnia.tinymce and imio.omnia.assistant together
+  (shared `imio.omnia` namespace). Then require `imio.omnia.core>=2.0` in
+  imio.omnia.assistant's `pyproject.toml`, and drop the imio.omnia.core and
+  imio.helpers branches from its `mx.ini` and tox (`test_deps_additional`).
 - [x] imio.smartweb.common, .core, .locales and .policy: 2.0.0 released and
   pinned (core on 2026-11-20).
 - [x] imio.pyutils as 1.3.0 (not breaking): released and pinned on 2026-11-27.
@@ -205,6 +208,13 @@ release can't depend on a git branch, so the order matters:
   4. If we no longer need it, remove it.
 
 ### Clean up
+
+- [ ] `dev.cfg` still lists collective.messagesviewlet and collective.pivot in
+  `auto-checkout`, but `sources.cfg` no longer names them (2026-11-27), so
+  `.venv/bin/buildout` stops: *"mr.developer: The packages
+  'collective.messagesviewlet' and 'collective.pivot' from auto-checkout have
+  no source information"*. Both are released and pinned: remove them from
+  `dev.cfg`, or add their sources back if they are still developed here.
 
 - [ ] imio.smartweb.common's own `base.cfg`: drop the `[versions]` that restore
   Plone 6.2.3 pins, buildout.smartweb pins 6.2.3 now.
@@ -495,18 +505,35 @@ supports Plone 6.1 and 6.2 only, on Python 3.10 to 3.13, and is released as
    plone.app.robotframework 3 (pinned by Plone 6.2.3) no longer ships it.
 7. Declare the dependencies the code imports (tox runs
    z3c.dependencychecker). `IPloneSiteRoot`, `INonInstallable`,
-   `get_installer` and `safe_text` come from `plone.base`.
+   `get_installer` and `safe_text` come from `plone.base`. A test layer built
+   on another package's layer needs that package's `test` extra
+   (imio.omnia.assistant requires `imio.omnia.core[test]`).
 8. For a development environment, copy collective.messagesviewlet's
    `Makefile`, `mx.ini`, `instance.yaml` and `scripts/create_site.py`:
    `make install` builds a uv environment on Plone 6.2.3.
 9. If a dependency is only fixed on an unreleased branch, install that branch
    from GitHub in `mx.ini` and tox (`test_deps_additional` in `.meta.toml`)
-   until it is released.
+   until it is released. With several branches, indent the lines after the
+   first: plone.meta copies them as they are, and tox reads a line at column 0
+   as a new key, so it silently drops that dependency.
 10. Run `tox -e format` until it passes: it stops at the first hook that
     changes a file. zpretty puts `tal:` attributes on their own lines and
     sorts the attributes, so the rendered HTML changes (`<legend >`,
     `<input class="..." type="...">`): doctests that compare markup need
     ellipses.
+11. `make install` also installs the pre-commit hooks, which then format the
+    files of every commit. To keep the formatting in its own commit, commit
+    the plone.meta configuration, then the `tox -e format` changes, then the
+    code changes. codespell's `skip` globs (`codespell_skip` in `.meta.toml`)
+    match the whole path pre-commit passes: write `*/package-lock.json`, not
+    `package-lock.json`.
+12. The plone/meta workflows of the Meta workflow (qa, coverage,
+    dependencies, release_ready, circular) run tox on Python 3.11. If the
+    package or a `test_deps_additional` branch requires a newer Python, give
+    the environments without a `pyXY` factor that Python in `.meta.toml`:
+    `testenv_options = "basepython = python3.12"` under `[tox]`, with
+    `config_lines = "ignore_base_python_conflict = true"` so the test matrix
+    keeps the version in its name (imio.omnia.assistant).
 
 ### Variant: keep Python 2
 
@@ -560,7 +587,7 @@ Python 2.
 - **Keep `horse-with-no-namespace` until the last package is migrated.** A
   native `imio` namespace and old-style `imio.*` eggs only coexist through it.
 - **Migrate packages that share a namespace together** (the four
-  `imio.smartweb.*`, the two `imio.omnia.*`), so the namespace never has two
+  `imio.smartweb.*`, the three `imio.omnia.*`), so the namespace never has two
   styles in your own code.
 
 ## How the inventory was built

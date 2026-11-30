@@ -1011,6 +1011,59 @@ Migrated by a colleague on 2026-11-16 (`4b8ec68`).
   wheel has no namespace marker. `versions.cfg` still pins 1.3.18, as for the
   other checked-out packages.
 
+## imio.omnia.assistant
+
+**Namespaces** `imio`, `imio.omnia` · **Repository**
+[IMIO/imio.omnia.assistant](https://github.com/IMIO/imio.omnia.assistant),
+branch `plone62` · **Variant**
+[plone.meta](native-namespaces-migration.md#variant-plonemeta) · **Checked
+out by** `base.cfg` · **Older stacks** stay on 1.1
+
+Migrated 2026-11-30, the first `imio.omnia.*` package configured with
+plone.meta (core and tinymce kept `setup.py`). Shares the `imio.omnia`
+namespace with them: release the three together.
+
+- `src/imio/__init__.py` and `src/imio/omnia/__init__.py` are gone.
+  `locales/update.py` (the last `pkg_resources` use) is replaced by
+  pas.plugins.kimug's: the old one went up one folder too few for a
+  three-level namespace, so `update_locale` never worked. `make i18n` runs it.
+- plone.meta 2.12.0 configures it (tox, GitHub Actions test matrix,
+  pre-commit). The `[project]` section of `pyproject.toml` is written by hand
+  (`setup-to-pyproject` can't parse the `long_description` concatenation),
+  `setup.py` is only `setup()`, and the z3c.autoinclude entry point became a
+  `plone.autoinclude.plugin` one.
+- **Breaking: Plone 6.1 and 6.2, Python 3.12 to 3.14 (3.13 on Plone 6.1).**
+  Not 3.10 and 3.11: imio.omnia.core requires 3.12. `CHANGES.rst` announces
+  2.0.0, which also brings the unreleased 1.2 entries of `master`.
+- imio.omnia.core (`plone62`) and imio.helpers (`plone62`, its release calls
+  `pkg_resources`) are not released yet: `mx.ini` checks them out, and tox
+  installs them from GitHub (`test_deps_additional`). The test extra requires
+  `imio.omnia.core[test]`: the test layer extends imio.omnia.core's, whose
+  `testing.py` imports plone.app.robotframework.
+- `make install` builds a uv development environment on Plone 6.2.3 (from
+  collective.messagesviewlet's), and keeps the `build-js` / `clean-js`
+  targets that copy the npm UI bundle.
+- `INonInstallable`, `IPloneSiteRoot`, `IBundleRegistry` (registry profiles)
+  and `get_installer` come from `plone.base`. `configure.zcml` includes the
+  CMFCore permissions. `httpx2`, imported by the proxy, is now a runtime
+  dependency.
+- Gone: the buildout and tox files, `setup.cfg`, `.coveragerc` (it measured
+  imio.omnia.tinymce), `bobtemplate.cfg`, `DEVELOP.rst`, `docs/` (a Sphinx
+  skeleton titled imio.omnia.classification) and the Selenium robot test.
+- codespell skips the minified UI bundle and `package-lock.json`: its `skip`
+  globs match the whole path pre-commit passes, hence `*/package-lock.json`.
+- The plone/meta Meta workflow runs tox on Python 3.11, where imio.omnia.core
+  can't install: `.meta.toml` gives the environments without a `pyXY` factor
+  Python 3.12 (`basepython`, `ignore_base_python_conflict`).
+- Tested with tox: 81 tests pass on Plone 6.2.3 (Python 3.12 to 3.14) and 6.1
+  (3.12, 3.13); lint, dependencies, release-check and circular pass too.
+  `make create-site` and `runwsgi` serve a site that loads the bundle and the
+  control panel.
+- Checked from buildout.smartweb: `.venv/bin/buildout -N` no longer lists it
+  as old-style, `bin/zopepy` imports it from the `src/` checkout, and the
+  wheel has no namespace marker. `sources.cfg` checks out its `plone62`
+  branch (it pinned `master` at `5847330` before), pushed on 2026-11-30.
+
 ## imio.omnia.core
 
 **Namespaces** `imio`, `imio.omnia` · **Repository**
