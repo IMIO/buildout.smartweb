@@ -1,6 +1,6 @@
 # buildout.smartweb
 
-Plone 6.1.3 buildout for iMio SmartWeb — a CMS platform for Belgian local authorities. Uses `uv` for Python environment management and `mr.developer` for source checkouts.
+Plone 6.2 buildout for iMio SmartWeb — a CMS platform for Belgian local authorities. Uses `uv` for Python environment management and `mr.developer` for source checkouts.
 
 ## Development commands
 
@@ -16,6 +16,7 @@ make upgrade-steps    # Run pending Plone portal upgrade steps
 make release          # Full release via zest.releaser
 make solr             # Start Solr container (foreground)
 make solr-background  # Start Solr container (background)
+make solr-cluster     # Start a Solr cluster (docker-compose-solr-cluster.yml)
 ```
 
 `make dev` sets `VITE_DEV_URL` only for that process, launching `bin/instance fg` and `npm run watch`
@@ -24,35 +25,36 @@ when iterating on the React webcomponents; use plain `make start` otherwise.
 
 ## Buildout config layering
 
-- `base.cfg` — Plone version pins (6.1.3), core eggs, instance recipe
-- `dev.cfg` — Development profile (symlinked as `buildout.cfg`): debug-mode on, Solr on localhost:8983, all src/ packages auto-checked-out
-- `prod.cfg` — Production: RelStorage/PostgreSQL, memcache, no picked versions
-- `sources.cfg` — mr.developer git source definitions (IMIO and collective GitHub repos)
+- `base.cfg` — Plone release pins (extends dist.plone.org; the exact release is there), core eggs, auto-checkouts shared by dev and prod, instance recipe. Its WSGI `pipeline` wires plone.observability (health probes on port 8081, `@@metrics`, OpenTelemetry), commented in place
+- `dev.cfg` — Development profile (symlinked as `buildout.cfg`): debug-mode on, Solr on localhost:8983, adds the `imio.smartweb.*` packages to auto-checkout
+- `prod.cfg` — Production, built by the `Dockerfile` (`buildout -c prod.cfg`): RelStorage/PostgreSQL, memcache, no picked versions
+- `sources.cfg` — mr.developer git source definitions
 - `versions.cfg` — Local version pins (overrides Plone's upstream pins)
+
+`versions.cfg` and `sources.cfg` are also extended by buildout.directory, buildout.events and buildout.news, through
+raw GitHub URLs on the `plone62` branch, not `main`: a change on `main` reaches them only once `plone62` gets it too.
+`sources.cfg` only lists packages that one of these four buildouts auto-checks out.
 
 ## Source packages (src/)
 
-Checked out via mr.developer. The core SmartWeb packages:
+The core SmartWeb packages, checked out by `dev.cfg`:
 
 - **imio.smartweb.core** — Content types, views, behaviors, upgrade steps
 - **imio.smartweb.common** — Shared utilities across SmartWeb products
 - **imio.smartweb.policy** — Site policy (GenericSetup profiles, dependencies)
 - **imio.smartweb.locales** — i18n translations
 
-Supporting packages: `collective.exportimport`, `collective.instancebehavior`, `collective.solr`, `imio.helpers`, `imio.omnia.core`, `imio.omnia.tinymce`
-
-`sources.cfg` is also extended by buildout.directory, buildout.events and buildout.news (raw GitHub URL, `plone62` branch): it only lists packages that one of these four buildouts auto-checks out.
+The `auto-checkout` lists of `base.cfg` (dev and prod) and `dev.cfg` (dev only) say which checkouts the build uses;
+other directories in `src/` are leftovers from the Plone 6.2 migration, unused by the build.
 
 ## Testing
 
-Each src/ package has its own test infrastructure. Run tests from within the package:
+Each src/ package has its own buildout and tests. Run them from within the package:
 
 ```
 cd src/imio.smartweb.core
-bin/test
+make test             # Runs the package's buildout, then bin/test
 ```
-
-Or use the package's own buildout (e.g. `src/imio.smartweb.core/buildout.cfg`).
 
 ### Image smoke tests
 
@@ -84,9 +86,19 @@ Configured in `.pre-commit-config.yaml`. Runs automatically on commit and via `m
 
 All version pins go in `versions.cfg`. The SmartWeb package versions at the top are the release-managed pins. When pinning a new dependency, add it to `versions.cfg` — never rely on picked versions in dev (prod disallows them).
 
+To use an unreleased fix, check the package out instead: a `sources.cfg` entry (at a `rev=` or a branch) plus an
+`auto-checkout` line. The checkout overrides its `versions.cfg` pin. Once the fix is released, pin it and drop the
+checkout.
+
+## Docs
+
+- `.github/workflows/README.md` — CI/CD (which branch builds and deploys which image; Harbor, Rundeck, ArgoCD) and
+  the release process, `-quick` tags included. Read before changing a workflow or releasing.
+- `docs/native-namespaces-migration.md` — PEP 420 native namespace migration for Plone 6.2: status per package and
+  the recipe to migrate one (per-package details in `docs/native-namespaces-packages.md`). Read when a package breaks
+  on `pkg_resources` or an old-style namespace, or before changing the pin or checkout of a migrated package.
+
 ## Key conventions
 
 - Default admin credentials in dev: `admin:admin`
 - Solr runs via Docker Compose on `localhost:8983`
-- Source repos are on GitHub under the IMIO and collective organizations
-- Releases are managed with `zest.releaser` (`make release`)
