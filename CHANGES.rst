@@ -8,28 +8,6 @@
       ``apply_env_to_registry``, which also fills it on every Zope startup.
       [thomlamb]
 
-    - Breaking: migrate to PEP 420 native namespaces (setuptools 81 / Plone 6.2).
-      Support Plone 6.1 on Python 3.12 and 3.13, and Plone 6.2 on Python 3.12 to
-      3.14. Requires imio.omnia.core 2.0, which has native namespaces too.
-      [thomlamb]
-
-    - Move the package metadata from ``setup.py`` to ``pyproject.toml``, configure
-      the package with plone.meta (tox, GitHub Actions, pre-commit) and replace the
-      buildout development environment by a uv one on Plone 6.2.3. The
-      ``z3c.autoinclude`` entry point becomes a ``plone.autoinclude`` one. Remove
-      the buildout files and the Selenium robot test, which can't run on
-      plone.app.robotframework 3.
-      [thomlamb]
-
-    - Import ``INonInstallable``, ``IPloneSiteRoot``, ``IBundleRegistry`` and
-      ``get_installer`` from ``plone.base``, and declare the dependencies the code
-      imports (``httpx2``, used by the proxy, among them).
-      [thomlamb]
-
-    - Fix ``update_locale``, which looked for the locales one folder too high:
-      replace it by the script of pas.plugins.kimug (``make i18n``).
-      [thomlamb]
-
     - Turn the assistant off by default (``enabled``): installing the add-on no
       longer shows the widget to every visitor, each site turns it on in the
       control panel. Sites where it is already installed keep their setting.
@@ -60,41 +38,6 @@
 
 - imio.omnia.tinymce 2.0
 
-    - Document the plone.meta tox environments in ``DEVELOP.rst``.
-      [boulch]
-
-    - Fix the example robot test, which tox now runs (``zope-testrunner --all``):
-      open the browser in a 1280 x 1024 window, so the login form's button is
-      visible and clickable. Ignore the robot test outputs in git.
-      [boulch]
-
-    - Support Python 3.13 and 3.14: add their classifiers and test Plone 6.2 on
-      them.
-      [boulch]
-
-    - Drop Plone 6.1: the package supports Plone 6.2 and later. Remove the 6.1
-      classifier, ``test_plone61.cfg``, ``requirements_plone61.txt`` and
-      ``constraints_plone61.txt``. ``requirements.txt`` takes the content of
-      ``requirements-6.2.txt``.
-      [boulch]
-
-    - Declare the packages the code imports in ``setup.py``. Remove
-      ``plone.app.dexterity`` and the ``plone.app.contenttypes`` test
-      requirement, which the package does not use.
-      [boulch]
-
-    - Apply the plone.meta pre-commit hooks (pyupgrade, isort, black, zpretty).
-      Remove two unused imports.
-      [boulch]
-
-    - Configure the package with plone.meta: generated ``tox.ini``, pre-commit
-      hooks, ``pyproject.toml`` and GitHub Actions workflows. The generated
-      ``test-matrix.yml`` (Plone 6.2, Python 3.12) replaces the
-      ``plone-package-test-gha.yml`` workflow. Add the Development Status
-      classifier, declare the license as ``GPL-2.0-only`` and point the project
-      URLs to GitHub.
-      [boulch]
-
     - OIA-30: Replace the ``make-accessible`` feature with ``structure-text``
       (« Structurer pour l'accessibilité ») and ``simplify-text``
       (« Faciliter la lecture »). An upgrade step replaces ``make-accessible``
@@ -104,60 +47,7 @@
     - Bump the bundled ``@imiobe/omnia-tinymce`` npm package to 0.4.1.
       [thomlamb]
 
-    - Remove the unused ``browser/resources`` git submodule (``ia/omnia-tinymce``).
-      The JS bundle comes from the npm package since 1.0, and the submodule's
-      private SSH URL broke ``git submodule update`` in buildouts and CI.
-      [thomlamb]
-
-    - Use native namespace packages (PEP 420). Remove the ``pkg_resources``
-      namespace declarations. Use ``importlib.resources`` in ``update_locale``.
-      Add the Plone 6.2 classifier.
-      [boulch]
-
-    - Add ``test_plone62.cfg``, ``requirements-6.2.txt`` and a GitHub Actions
-      workflow that runs the tests on Plone 6.2.
-      [boulch]
-
-    - Format the code with black.
-      [boulch]
-
 - imio.omnia.core 2.0
-
-    - Support Python 3.14: add its classifier and test Plone 6.2 on it.
-      [boulch]
-
-    - Drop Plone 6.1: the package supports Plone 6.2 and later. Remove the 6.1
-      classifier, the 6.1 test environments and ``test_plone61.cfg``.
-      ``buildout.cfg`` now extends ``test_plone62.cfg`` and ``requirements.txt``
-      takes the content of ``requirements-6.2.txt``. The 6.1 GitHub jobs also
-      failed: the Plone 6.1 constraints pin robotframework-browser 19.10.1, whose
-      Playwright does not support Ubuntu 26.04 (``ubuntu-latest``).
-      [boulch]
-
-    - Run the plone.meta ``circular`` and ``coverage`` GitHub jobs on Python 3.12.
-      The shared workflows run tox on Python 3.11, and the tox environments
-      without a ``pyXY`` factor took that Python, which ``python_requires``
-      (>=3.12) refuses.
-      [boulch]
-
-    - Document the plone.meta tox environments in ``DEVELOP.rst``.
-      [boulch]
-
-    - Declare the packages the code imports in ``setup.py``.
-      [boulch]
-
-    - Apply the plone.meta pre-commit hooks (pyupgrade, isort, black, zpretty).
-      Remove an unused import and fix a typo in the uninstall profile
-      description.
-      [boulch]
-
-    - Configure the package with plone.meta: generated ``tox.ini``, pre-commit
-      hooks, ``pyproject.toml`` and GitHub Actions workflows. The generated
-      ``test-matrix.yml`` (Plone 6.1 and 6.2, Python 3.12 and 3.13) replaces the
-      buildout-based ``plone-package-test-gha.yml`` workflow. Add the Python 3.13
-      and Development Status classifiers, declare the license as
-      ``GPL-2.0-only``.
-      [boulch]
 
     - Fill the settings from the environment variables (``OMNIA_OPENAI_API_URL``,
       ...) when the profile is installed, not only on Zope startup, so a new site
@@ -168,27 +58,6 @@
       ``OMNIA_MCP_URL``. ``ENV_MAPPING`` also takes the full name of a record of
       another package, skipped when that package isn't installed.
       [thomlamb]
-
-    - Format the code with black.
-      [boulch]
-
-    - Fix ``test_sync_env_to_registry_ignores_vocabulary_fields``: the database is
-      not opened when no env var is synced, so the connection is not closed.
-      [boulch]
-
-    - Add a GitHub Actions workflow that runs the tests on Plone 6.2.
-      [boulch]
-
-    - Use native namespace packages (PEP 420). Remove the ``pkg_resources``
-      namespace declarations. Use ``importlib.resources`` in ``update_locale``.
-      Add the Plone 6.2 classifier.
-      [boulch]
-
-    - Add the missing imio.helpers dependency.
-      [boulch]
-
-    - Add ``test_plone62.cfg`` and ``requirements-6.2.txt`` to test on Plone 6.2.
-      [boulch]
 
     - DELIBE-321: Add ``ocr_markdown`` and ``ocr_extractions`` to
       ``IOmniaCoreAPIService`` (Omnia Core OCR endpoints), with a default timeout
@@ -203,41 +72,48 @@
     their settings. Upgrade step 1047.
     [thomlamb]
 
-- WEB-4533 : Bump packages for PEP 420 native namespaces and drop of ``pkg_resources``
-    - collective.anysurfer 2.0.0
-    - collective.autopublishing 2.0.0
-    - collective.autoscaling 2.0.0
-    - collective.behavior.talcondition 2.0.0
-    - collective.complexrecordsproxy 2.0.0
-    - collective.fingerpointing 2.0.0
-    - collective.geolocationbehavior 2.0.0
-    - collective.geotransform 4.0.0
-    - collective.js.jqueryui 3.0.0
-    - collective.messagesviewlet 2.0.0
-    - collective.pivot 2.0.0
-    - collective.preventactions 0.4.0
-    - collective.privacy 2.0.0
-    - collective.taxonomy 4.0.0
-    - collective.themefragments 3.0.0
-    - collective.timedevents 2.0.0
-    - collective.upgrade 3.0.0
-    - collective.z3cform.select2 4.0.0
-    - eea.facetednavigation 17.0.0
-    - iaweb.privacy 2.0.0
-    - imio.gdpr 2.0.0
-    - imio.smartweb.common 2.0.0
-    - imio.smartweb.core 2.0.0
-    - imio.smartweb.locales 2.0.0
-    - imio.smartweb.policy 2.0.1
-    - pas.plugins.kimug 2.0.0
-    - pas.plugins.oidc 2.1.0
-    - plone.app.imagecropping 4.0.0
-    - plone.formwidget.geolocation 4.0.0
-    - plone.formwidget.recaptcha 4.0.0
-    - plone.patternslib 9.11.1
-    - zope.minmax 4.0
-    - zope.session 5.1
-  [boulch, bsuttor, remdub]
+- WEB-4533 : Bump packages for PEP 420 native namespaces and drop of ``pkg_resources``.
+  More details for each package in the changelog of its own repository (linked below).
+
+    - `collective.anysurfer 2.0.0 <https://github.com/collective/collective.anysurfer/blob/master/CHANGES.md>`__
+    - `collective.autopublishing 2.0.0 <https://github.com/collective/collective.autopublishing/blob/master/CHANGES.md>`__
+    - `collective.autoscaling 2.0.0 <https://github.com/collective/collective.autoscaling/blob/master/CHANGES.md>`__
+    - `collective.behavior.talcondition 2.0.0 <https://github.com/collective/collective.behavior.talcondition/blob/master/CHANGES.md>`__
+    - `collective.complexrecordsproxy 2.0.0 <https://github.com/collective/collective.complexrecordsproxy/blob/master/CHANGES.md>`__
+    - `collective.fingerpointing 2.0.0 <https://github.com/collective/collective.fingerpointing/blob/master/CHANGES.rst>`__
+    - `collective.geolocationbehavior 2.0.0 <https://github.com/collective/collective.geolocationbehavior/blob/master/CHANGES.rst>`__
+    - `collective.geotransform 4.0.0 <https://github.com/collective/collective.geotransform/blob/master/CHANGES.md>`__
+    - `collective.js.jqueryui 3.0.0 <https://github.com/collective/collective.js.jqueryui/blob/master/CHANGES.rst>`__
+    - `collective.messagesviewlet 2.0.0 <https://github.com/collective/collective.messagesviewlet/blob/master/CHANGES.rst>`__
+    - `collective.pivot 2.0.0 <https://github.com/IMIO/collective.pivot/blob/main/CHANGES.rst>`__
+    - `collective.preventactions 0.4.0 <https://github.com/collective/collective.preventactions/blob/master/CHANGES.rst>`__
+    - `collective.privacy 2.0.0 <https://github.com/collective/collective.privacy/blob/master/CHANGES.rst>`__
+    - `collective.taxonomy 4.0.0 <https://github.com/collective/collective.taxonomy/blob/master/CHANGELOG.md>`__
+    - `collective.themefragments 3.0.0 <https://github.com/collective/collective.themefragments/blob/master/CHANGES.md>`__
+    - `collective.timedevents 2.0.0 <https://github.com/collective/collective.timedevents/blob/master/CHANGES.rst>`__
+    - `collective.upgrade 3.0.0 <https://github.com/collective/collective.upgrade/blob/master/CHANGES.rst>`__
+    - `collective.z3cform.select2 4.0.0 <https://github.com/collective/collective.z3cform.select2/blob/master/CHANGES.rst>`__
+    - `eea.facetednavigation 17.0.0 <https://github.com/collective/eea.facetednavigation/blob/main/CHANGES.rst>`__
+    - `iaweb.privacy 2.0.0 <https://github.com/IMIO/iaweb.privacy/blob/master/CHANGES.md>`__
+    - `imio.gdpr 2.0.0 <https://github.com/IMIO/imio.gdpr/blob/master/CHANGES.rst>`__
+    - `imio.omnia.assistant 2.0.0 <https://github.com/IMIO/imio.omnia.assistant/blob/master/CHANGES.rst>`__
+    - `imio.omnia.core 2.0 <https://github.com/IMIO/imio.omnia.core/blob/master/CHANGES.rst>`__
+    - `imio.omnia.tinymce 2.0 <https://github.com/IMIO/imio.omnia.tinymce/blob/master/CHANGES.rst>`__
+    - `imio.pyutils 1.3.0 <https://github.com/IMIO/imio.pyutils/blob/master/CHANGES.rst>`__
+    - `imio.smartweb.common 2.0.0 <https://github.com/IMIO/imio.smartweb.common/blob/main/CHANGES.rst>`__
+    - `imio.smartweb.core 2.1.0 <https://github.com/IMIO/imio.smartweb.core/blob/main/CHANGES.rst>`__
+    - `imio.smartweb.locales 2.0.0 <https://github.com/IMIO/imio.smartweb.locales/blob/main/CHANGES.rst>`__
+    - `imio.smartweb.policy 2.0.2 <https://github.com/IMIO/imio.smartweb.policy/blob/main/CHANGES.rst>`__
+    - `pas.plugins.kimug 2.0.0 <https://github.com/IMIO/pas.plugins.kimug/blob/main/CHANGES.md>`__
+    - `pas.plugins.oidc 2.1.0 <https://github.com/collective/pas.plugins.oidc/blob/main/CHANGELOG.md>`__
+    - `plone.app.imagecropping 4.0.0 <https://github.com/collective/plone.app.imagecropping/blob/master/CHANGES.rst>`__
+    - `plone.formwidget.geolocation 4.0.0 <https://github.com/collective/plone.formwidget.geolocation/blob/master/CHANGES.rst>`__
+    - `plone.formwidget.recaptcha 4.0.0 <https://github.com/plone/plone.formwidget.recaptcha/blob/master/CHANGES.rst>`__
+    - `plone.patternslib 9.11.1 <https://github.com/plone/plone.patternslib/blob/main/CHANGES.md>`__
+    - `zope.minmax 4.0 <https://github.com/zopefoundation/zope.minmax/blob/master/CHANGES.rst>`__
+    - `zope.session 6.0 <https://github.com/zopefoundation/zope.session/blob/master/CHANGES.rst>`__
+
+  [boulch, bsuttor, remdub, thomlamb]
 
 - WEB-4533 : Remove collective.prometheus and imio.prometheus: plone.observability serves
   ``@@metrics`` on the Zope root.
@@ -248,8 +124,6 @@
   - Added ``utils.is_true_value`` to check if a value (like an environment variable) is considered as true.
     [sgeulette]
 
-  - Use a PEP 420 native namespace on Python 3; Python 2.7 keeps the ``pkg_resources``-style namespace.
-    [bsuttor]
 - imio.smartweb.core 2.1.0
 
   - Add the ``@prefect`` REST endpoint on Page, PortalPage and Procedure. It gives
