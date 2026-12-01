@@ -1,5 +1,5 @@
 ---
-# Stack for `make test` and the CI image tests: the production image built from this
+# Stack for `just test` and the CI image tests: the production image built from this
 # checkout, with throwaway Postgres, memcached and Solr. No fixed host port, nothing
 # mounted from var/ or written to solr/, so it can run next to the dev instance.
 services:

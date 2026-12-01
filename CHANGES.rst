@@ -1,6 +1,10 @@
 1.5.56 (unreleased)
 -------------------
 
+- Replace the Makefile with a justfile: ``make <target>`` becomes ``just <target>``
+  (needs just 1.39 or later). ``just`` alone lists the recipes.
+  [bsuttor]
+
 - imio.smartweb.policy 2.0.3
 
     - Check the ``omnia`` MCP server in the assistant settings, on new sites

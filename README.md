@@ -16,14 +16,16 @@ This `buildout.smartweb` project includes everything required to install, config
 
 ### 1. Setup development environment
 
+Tasks run through [`just`](https://just.systems/man/en/packages.html) (1.39 or later); `just` alone lists them.
+
 ```bash
-make
+just install
 ```
 
 ### 2. Launch instance
 
 ```bash
-make start
+just start
 ```
 
 ## Goals

@@ -57,7 +57,7 @@ Versions follow `MAJOR.MINOR.PATCH`:
 ### Running the release
 
 ```bash
-make release
+just release
 ```
 
 `zest.releaser` will interactively propose the next version. Confirm or adjust it. It will then automatically:
@@ -74,7 +74,7 @@ The two automatic commits are intentionally excluded from the CI builds (see the
 
 ```mermaid
 flowchart LR
-    A[make release\ncreates tag X.Y.Z] --> B[prod.yml triggers]
+    A[just release\ncreates tag X.Y.Z] --> B[prod.yml triggers]
     B --> C{tag ends with -quick?}
 
     C -- No\ntag: 1.5.29 --> D["Rundeck schedules deploy\nnext day at 3:00 AM 🌙"]
@@ -84,9 +84,9 @@ flowchart LR
     style E fill:#7ed321,color:#000
 ```
 
-**Standard release** (`make release` → tag `X.Y.Z`): production is updated overnight, during low-traffic hours.
+**Standard release** (`just release` → tag `X.Y.Z`): production is updated overnight, during low-traffic hours.
 
-**Quick release** (`make release` → tag `X.Y.Z-quick`): use this only for **urgent hotfixes** that cannot wait until the next morning. Production is deployed right away.
+**Quick release** (`just release` → tag `X.Y.Z-quick`): use this only for **urgent hotfixes** that cannot wait until the next morning. Production is deployed right away.
 
 ---
 
@@ -149,7 +149,7 @@ Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that im
 
 **Trigger:** pull request, manual via `workflow_dispatch`, or called by `staging.yml` (`workflow_call`), which passes `image_name`/`image_tag` so the pushed image is tested instead of being built again. It does not gate `dev.yml` yet: the `dev` branch is still on Plone 6.1, where `collective.z3cform.datagridfield` 3.0.5 leaves a pending upgrade step on every fresh site, so `test_no_pending_upgrades` fails. Once `dev` is on Plone 6.2 (datagridfield 4.0.3), `dev.yml` can follow `staging.yml`, so a failing image never gets the `:dev` tag.
 
-It calls the reusable workflow `IMIO/gha-workflows/.github/workflows/plone-image-test.yml`, which builds the image from `tests/docker-compose.test.yml`, boots it and runs the generic checks of `IMIO/gha/plone-image-test-notify` plus `tests/test_smartweb.py`. Locally: `make test`.
+It calls the reusable workflow `IMIO/gha-workflows/.github/workflows/plone-image-test.yml`, which builds the image from `tests/docker-compose.test.yml`, boots it and runs the generic checks of `IMIO/gha/plone-image-test-notify` plus `tests/test_smartweb.py`. Locally: `just test`.
 
 ---
 

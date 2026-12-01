@@ -1,4 +1,4 @@
-"""SmartWeb checks, run by `make test` after the generic image checks.
+"""SmartWeb checks, run by `just test` after the generic image checks.
 
 The fixtures (`site_url`, `admin`) come from the pytest plugin of
 IMIO/gha plone-image-test-notify.
