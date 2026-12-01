@@ -1,5 +1,5 @@
-1.5.56 (unreleased)
--------------------
+1.6.0 (2026-12-01)
+------------------
 
 - Replace the Makefile with a justfile: ``make <target>`` becomes ``just <target>``
   (needs just 1.39 or later). ``just`` alone lists the recipes.
