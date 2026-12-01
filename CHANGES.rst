@@ -1,6 +1,69 @@
 1.5.56 (unreleased)
 -------------------
 
+- imio.omnia.tinymce 2.0
+
+    - Document the plone.meta tox environments in ``DEVELOP.rst``.
+      [boulch]
+
+    - Fix the example robot test, which tox now runs (``zope-testrunner --all``):
+      open the browser in a 1280 x 1024 window, so the login form's button is
+      visible and clickable. Ignore the robot test outputs in git.
+      [boulch]
+
+    - Support Python 3.13 and 3.14: add their classifiers and test Plone 6.2 on
+      them.
+      [boulch]
+
+    - Drop Plone 6.1: the package supports Plone 6.2 and later. Remove the 6.1
+      classifier, ``test_plone61.cfg``, ``requirements_plone61.txt`` and
+      ``constraints_plone61.txt``. ``requirements.txt`` takes the content of
+      ``requirements-6.2.txt``.
+      [boulch]
+
+    - Declare the packages the code imports in ``setup.py``. Remove
+      ``plone.app.dexterity`` and the ``plone.app.contenttypes`` test
+      requirement, which the package does not use.
+      [boulch]
+
+    - Apply the plone.meta pre-commit hooks (pyupgrade, isort, black, zpretty).
+      Remove two unused imports.
+      [boulch]
+
+    - Configure the package with plone.meta: generated ``tox.ini``, pre-commit
+      hooks, ``pyproject.toml`` and GitHub Actions workflows. The generated
+      ``test-matrix.yml`` (Plone 6.2, Python 3.12) replaces the
+      ``plone-package-test-gha.yml`` workflow. Add the Development Status
+      classifier, declare the license as ``GPL-2.0-only`` and point the project
+      URLs to GitHub.
+      [boulch]
+
+    - OIA-30: Replace the ``make-accessible`` feature with ``structure-text``
+      (« Structurer pour l'accessibilité ») and ``simplify-text``
+      (« Faciliter la lecture »). An upgrade step replaces ``make-accessible``
+      in the enabled features of existing sites.
+      [thomlamb]
+
+    - Bump the bundled ``@imiobe/omnia-tinymce`` npm package to 0.4.1.
+      [thomlamb]
+
+    - Remove the unused ``browser/resources`` git submodule (``ia/omnia-tinymce``).
+      The JS bundle comes from the npm package since 1.0, and the submodule's
+      private SSH URL broke ``git submodule update`` in buildouts and CI.
+      [thomlamb]
+
+    - Use native namespace packages (PEP 420). Remove the ``pkg_resources``
+      namespace declarations. Use ``importlib.resources`` in ``update_locale``.
+      Add the Plone 6.2 classifier.
+      [boulch]
+
+    - Add ``test_plone62.cfg``, ``requirements-6.2.txt`` and a GitHub Actions
+      workflow that runs the tests on Plone 6.2.
+      [boulch]
+
+    - Format the code with black.
+      [boulch]
+
 - imio.omnia.core 2.0
 
     - Support Python 3.14: add its classifier and test Plone 6.2 on it.
