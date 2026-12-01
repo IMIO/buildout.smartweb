@@ -4,7 +4,7 @@ webcomponents := "src/imio.smartweb.core/src/imio/smartweb/core/webcomponents"
 # Generic image checks from IMIO/gha; point it at a local clone to work on them:
 # `just PLONE_IMAGE_TEST=/path/to/gha/plone-image-test-notify test`
 
-PLONE_IMAGE_TEST := env("PLONE_IMAGE_TEST", "git+https://github.com/IMIO/gha@WEB-3639#subdirectory=plone-image-test-notify")
+PLONE_IMAGE_TEST := env("PLONE_IMAGE_TEST", "git+https://github.com/IMIO/gha@main#subdirectory=plone-image-test-notify")
 
 # Install uv from https://docs.astral.sh/uv/getting-started/installation/
 
