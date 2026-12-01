@@ -1,6 +1,81 @@
 1.5.56 (unreleased)
 -------------------
 
+- imio.omnia.core 2.0
+
+    - Support Python 3.14: add its classifier and test Plone 6.2 on it.
+      [boulch]
+
+    - Drop Plone 6.1: the package supports Plone 6.2 and later. Remove the 6.1
+      classifier, the 6.1 test environments and ``test_plone61.cfg``.
+      ``buildout.cfg`` now extends ``test_plone62.cfg`` and ``requirements.txt``
+      takes the content of ``requirements-6.2.txt``. The 6.1 GitHub jobs also
+      failed: the Plone 6.1 constraints pin robotframework-browser 19.10.1, whose
+      Playwright does not support Ubuntu 26.04 (``ubuntu-latest``).
+      [boulch]
+
+    - Run the plone.meta ``circular`` and ``coverage`` GitHub jobs on Python 3.12.
+      The shared workflows run tox on Python 3.11, and the tox environments
+      without a ``pyXY`` factor took that Python, which ``python_requires``
+      (>=3.12) refuses.
+      [boulch]
+
+    - Document the plone.meta tox environments in ``DEVELOP.rst``.
+      [boulch]
+
+    - Declare the packages the code imports in ``setup.py``.
+      [boulch]
+
+    - Apply the plone.meta pre-commit hooks (pyupgrade, isort, black, zpretty).
+      Remove an unused import and fix a typo in the uninstall profile
+      description.
+      [boulch]
+
+    - Configure the package with plone.meta: generated ``tox.ini``, pre-commit
+      hooks, ``pyproject.toml`` and GitHub Actions workflows. The generated
+      ``test-matrix.yml`` (Plone 6.1 and 6.2, Python 3.12 and 3.13) replaces the
+      buildout-based ``plone-package-test-gha.yml`` workflow. Add the Python 3.13
+      and Development Status classifiers, declare the license as
+      ``GPL-2.0-only``.
+      [boulch]
+
+    - Fill the settings from the environment variables (``OMNIA_OPENAI_API_URL``,
+      ...) when the profile is installed, not only on Zope startup, so a new site
+      gets them without a restart.
+      [thomlamb]
+
+    - Fill imio.omnia.assistant's MCP servers URL (``mcp_url``) from
+      ``OMNIA_MCP_URL``. ``ENV_MAPPING`` also takes the full name of a record of
+      another package, skipped when that package isn't installed.
+      [thomlamb]
+
+    - Format the code with black.
+      [boulch]
+
+    - Fix ``test_sync_env_to_registry_ignores_vocabulary_fields``: the database is
+      not opened when no env var is synced, so the connection is not closed.
+      [boulch]
+
+    - Add a GitHub Actions workflow that runs the tests on Plone 6.2.
+      [boulch]
+
+    - Use native namespace packages (PEP 420). Remove the ``pkg_resources``
+      namespace declarations. Use ``importlib.resources`` in ``update_locale``.
+      Add the Plone 6.2 classifier.
+      [boulch]
+
+    - Add the missing imio.helpers dependency.
+      [boulch]
+
+    - Add ``test_plone62.cfg`` and ``requirements-6.2.txt`` to test on Plone 6.2.
+      [boulch]
+
+    - DELIBE-321: Add ``ocr_markdown`` and ``ocr_extractions`` to
+      ``IOmniaCoreAPIService`` (Omnia Core OCR endpoints), with a default timeout
+      of 330 seconds, and an optional per-call ``timeout`` to ``send``. The audit
+      log ``input_len`` now includes the size of uploaded files.
+      [aduchene]
+
 - imio.smartweb.policy 2.0.2
 
   - Install imio.omnia.assistant (Omnia AI assistant). It stays off until a site
