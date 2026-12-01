@@ -1,6 +1,13 @@
 1.5.56 (unreleased)
 -------------------
 
+- imio.smartweb.policy 2.0.3
+
+    - Check the ``omnia`` MCP server in the assistant settings, on new sites
+      (registry) and on existing ones (upgrade step 1048): the assistant may use
+      its tools once an MCP servers URL is set.
+      [thomlamb]
+
 - imio.omnia.assistant 2.0.0
 
     - Fill the MCP servers URL (``mcp_url``) from the ``OMNIA_MCP_URL``
