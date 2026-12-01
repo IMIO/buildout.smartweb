@@ -70,7 +70,8 @@ Log records that are known noise go in `tests/log_allowlist.txt`. Building needs
 (private base image). To work on the generic checks, point `PLONE_IMAGE_TEST` at a local clone of IMIO/gha:
 `make test PLONE_IMAGE_TEST=/path/to/gha/plone-image-test-notify`.
 
-CI runs the same tests on pull requests (`tests.yml`).
+CI runs the same tests (`tests.yml`) on pull requests, and on each push to `main` before the image gets the
+`:staging` tag.
 
 ## Pre-commit hooks
 
