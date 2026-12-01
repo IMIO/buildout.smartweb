@@ -1015,13 +1015,17 @@ Migrated by a colleague on 2026-11-16 (`4b8ec68`).
 
 **Namespaces** `imio`, `imio.omnia` · **Repository**
 [IMIO/imio.omnia.assistant](https://github.com/IMIO/imio.omnia.assistant),
-branch `plone62` · **Variant**
+branch `master` · **Variant**
 [plone.meta](native-namespaces-migration.md#variant-plonemeta) · **Checked
-out by** `base.cfg` · **Older stacks** stay on 1.1
+out by** none · **Older stacks** stay on 1.1
 
-Migrated 2026-11-30, the first `imio.omnia.*` package configured with
-plone.meta (core and tinymce kept `setup.py`). Shares the `imio.omnia`
-namespace with them: release the three together.
+Migrated on `plone62` on 2026-11-30, the first `imio.omnia.*` package
+configured with plone.meta (core and tinymce kept `setup.py`). Merged into
+`master` ([#4](https://github.com/IMIO/imio.omnia.assistant/pull/4)) and
+released as **2.0.0** on 2026-12-01, after imio.omnia.core 2.0 and
+imio.omnia.tinymce 2.0 (shared `imio.omnia` namespace). `versions.cfg` pins
+2.0.0, and no config checks it out any more (`sources.cfg` points to `master`
+again).
 
 - `src/imio/__init__.py` and `src/imio/omnia/__init__.py` are gone.
   `locales/update.py` (the last `pkg_resources` use) is replaced by
@@ -1035,9 +1039,10 @@ namespace with them: release the three together.
 - **Breaking: Plone 6.1 and 6.2, Python 3.12 to 3.14 (3.13 on Plone 6.1).**
   Not 3.10 and 3.11: imio.omnia.core requires 3.12. `CHANGES.rst` announces
   2.0.0, which also brings the unreleased 1.2 entries of `master`.
-- imio.omnia.core (`plone62`) and imio.helpers (`plone62`, its release calls
-  `pkg_resources`) are not released yet: `mx.ini` checks them out, and tox
-  installs them from GitHub (`test_deps_additional`). The test extra requires
+- 2.0.0 requires `imio.omnia.core>=2.0`. imio.helpers isn't released with
+  native namespaces yet (1.3.19 calls `pkg_resources`): `mx.ini` checks out its
+  `plone62` branch, and tox installs it from GitHub (`test_deps_additional`).
+  Drop both once it is released. The test extra requires
   `imio.omnia.core[test]`: the test layer extends imio.omnia.core's, whose
   `testing.py` imports plone.app.robotframework.
 - `make install` builds a uv development environment on Plone 6.2.3 (from
@@ -1061,8 +1066,11 @@ namespace with them: release the three together.
   control panel.
 - Checked from buildout.smartweb: `.venv/bin/buildout -N` no longer lists it
   as old-style, `bin/zopepy` imports it from the `src/` checkout, and the
-  wheel has no namespace marker. `sources.cfg` checks out its `plone62`
-  branch (it pinned `master` at `5847330` before), pushed on 2026-11-30.
+  wheel has no namespace marker (2026-11-30, from the `plone62` checkout).
+- 2.0.0 also turns the Langfuse tracing on by default (`tracing`), and its
+  `post_install` fills `mcp_url` from `OMNIA_MCP_URL`. Tested with tox before
+  the release, against imio.omnia.core 2.0 from PyPI: 82 tests pass on the same
+  matrix.
 
 ## imio.omnia.core
 

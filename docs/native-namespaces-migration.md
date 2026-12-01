@@ -5,13 +5,12 @@ from old-style namespace packages: where each package stands, what's left to
 do, and how to migrate one. What changed in each package, and its gotchas:
 [package details](native-namespaces-packages.md).
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-01.
 
 ## Status
 
-**33 pinned** (26 migrated, 7 bumped) · **1 merged**, not released · **3 PRs
-open** · **4 branches pushed**, no PR yet · **1 not started** (doesn't block
-Plone 6.2.3)
+**37 pinned** (30 migrated, 7 bumped) · **3 PRs open** · **1 branch
+pushed**, no PR yet · **1 not started** (doesn't block Plone 6.2.3)
 
 ✅ done · ⬜ to do · ➖ not applicable · 🚧 its pinned release calls
 `pkg_resources` and fails on Plone 6.2.3 ([blockers](#blockers-for-plone-623)) ·
@@ -46,9 +45,9 @@ Plone 6.2.3)
 | [iaweb.privacy](native-namespaces-packages.md#iawebprivacy) | ✅ | ✅ | [#2](https://github.com/IMIO/iaweb.privacy/pull/2) | ✅ | 2.0.0 | ✅ |
 | [imio.gdpr](native-namespaces-packages.md#imiogdpr) | ✅ | ✅ | [#5](https://github.com/IMIO/imio.gdpr/pull/5) | ✅ | 2.0.0 | ✅ |
 | [imio.helpers](native-namespaces-packages.md#imiohelpers) 🚧 | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
-| [imio.omnia.assistant](native-namespaces-packages.md#imioomniaassistant) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
-| [imio.omnia.core](native-namespaces-packages.md#imioomniacore) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
-| [imio.omnia.tinymce](native-namespaces-packages.md#imioomniatinymce) | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
+| [imio.omnia.assistant](native-namespaces-packages.md#imioomniaassistant) | ✅ | ✅ | [#4](https://github.com/IMIO/imio.omnia.assistant/pull/4) | ✅ | 2.0.0 | ✅ |
+| [imio.omnia.core](native-namespaces-packages.md#imioomniacore) | ✅ | ✅ | [#7](https://github.com/IMIO/imio.omnia.core/pull/7) | ✅ | 2.0 | ✅ |
+| [imio.omnia.tinymce](native-namespaces-packages.md#imioomniatinymce) | ✅ | ✅ | [#4](https://github.com/IMIO/imio.omnia.tinymce/pull/4) | ✅ | 2.0 | ✅ |
 | [imio.pyutils](native-namespaces-packages.md#imiopyutils) | ✅ | ✅ | [#4](https://github.com/IMIO/imio.pyutils/pull/4) | ✅ | 1.3.0 | ✅ |
 | [imio.smartweb.common](native-namespaces-packages.md#imiosmartwebcommon-core-locales-policy) | ✅ | ✅ | [#37](https://github.com/IMIO/imio.smartweb.common/pull/37) | ✅ | 2.0.0 | ✅ |
 | [imio.smartweb.core](native-namespaces-packages.md#imiosmartwebcommon-core-locales-policy) | ✅ | ✅ | [#102](https://github.com/IMIO/imio.smartweb.core/pull/102) | ✅ | 2.0.0 | ✅ |
@@ -103,14 +102,18 @@ plone.observability serves `@@metrics`, so they are removed
   ahead ([#52](https://github.com/IMIO/imio.helpers/pull/52), DMS-1243,
   merged 2026-11-23).
 - [x] imio.omnia.tinymce: `master` (1.1) merged into `plone62` (2026-11-18,
-  `785d77f`). Commit `a9c4c86` (simplify-text and structure-text) is still in
-  neither.
+  `785d77f`). The simplify-text and structure-text options reached `master`
+  by [#3](https://github.com/IMIO/imio.omnia.tinymce/pull/3) (`c2dfb94`) and
+  are in 2.0.
 
 ### Open pull requests
 
 Rows with ⬜ in the PR column, and open questions on existing PRs:
 
-- [ ] imio.omnia.assistant, imio.omnia.core, imio.omnia.tinymce (IMIO)
+- [x] imio.omnia.assistant ([#4](https://github.com/IMIO/imio.omnia.assistant/pull/4)),
+  imio.omnia.core ([#7](https://github.com/IMIO/imio.omnia.core/pull/7)) and
+  imio.omnia.tinymce ([#4](https://github.com/IMIO/imio.omnia.tinymce/pull/4)):
+  merged.
 - [ ] imio.helpers, once its maintainers agree on a 1.3.x maintenance branch
   for the other iMio applications
 - [ ] collective.instancebehavior
@@ -130,10 +133,13 @@ release can't depend on a git branch, so the order matters:
   tox by the 2.0.0 release.
 - [ ] Replace the collective.behavior.talcondition `plone62` branch (now
   deleted) in imio.helpers' `test-6.2.cfg` by the 2.0.0 release.
-- [ ] imio.omnia.core, imio.omnia.tinymce and imio.omnia.assistant together
-  (shared `imio.omnia` namespace). Then require `imio.omnia.core>=2.0` in
-  imio.omnia.assistant's `pyproject.toml`, and drop the imio.omnia.core and
-  imio.helpers branches from its `mx.ini` and tox (`test_deps_additional`).
+- [x] imio.omnia.core 2.0, imio.omnia.tinymce 2.0 and imio.omnia.assistant
+  2.0.0 (shared `imio.omnia` namespace): released and pinned on 2026-12-01.
+  imio.omnia.assistant requires `imio.omnia.core>=2.0` and no longer installs
+  its branch.
+- [ ] Once imio.helpers is released with native namespaces, drop its `plone62`
+  branch from the `mx.ini` and tox (`test_deps_additional`) of
+  imio.omnia.assistant and imio.omnia.core.
 - [x] imio.smartweb.common, .core, .locales and .policy: 2.0.0 released and
   pinned (core on 2026-11-20).
 - [x] imio.pyutils as 1.3.0 (not breaking): released and pinned on 2026-11-27.

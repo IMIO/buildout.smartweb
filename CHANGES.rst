@@ -1,6 +1,63 @@
 1.5.56 (unreleased)
 -------------------
 
+- imio.omnia.assistant 2.0.0
+
+    - Fill the MCP servers URL (``mcp_url``) from the ``OMNIA_MCP_URL``
+      environment variable when the profile is installed, with imio.omnia.core's
+      ``apply_env_to_registry``, which also fills it on every Zope startup.
+      [thomlamb]
+
+    - Breaking: migrate to PEP 420 native namespaces (setuptools 81 / Plone 6.2).
+      Support Plone 6.1 on Python 3.12 and 3.13, and Plone 6.2 on Python 3.12 to
+      3.14. Requires imio.omnia.core 2.0, which has native namespaces too.
+      [thomlamb]
+
+    - Move the package metadata from ``setup.py`` to ``pyproject.toml``, configure
+      the package with plone.meta (tox, GitHub Actions, pre-commit) and replace the
+      buildout development environment by a uv one on Plone 6.2.3. The
+      ``z3c.autoinclude`` entry point becomes a ``plone.autoinclude`` one. Remove
+      the buildout files and the Selenium robot test, which can't run on
+      plone.app.robotframework 3.
+      [thomlamb]
+
+    - Import ``INonInstallable``, ``IPloneSiteRoot``, ``IBundleRegistry`` and
+      ``get_installer`` from ``plone.base``, and declare the dependencies the code
+      imports (``httpx2``, used by the proxy, among them).
+      [thomlamb]
+
+    - Fix ``update_locale``, which looked for the locales one folder too high:
+      replace it by the script of pas.plugins.kimug (``make i18n``).
+      [thomlamb]
+
+    - Turn the assistant off by default (``enabled``): installing the add-on no
+      longer shows the widget to every visitor, each site turns it on in the
+      control panel. Sites where it is already installed keep their setting.
+      [thomlamb]
+
+    - Add MCP server settings to the assistant control panel: the MCP servers URL
+      (``mcp_url``) and a checkbox list to pick, among the servers the package
+      offers (``omnia`` for now), those whose tools the assistant may use.
+      The proxy relays the widget's ``{name}/mcp`` requests to
+      ``{mcp_url}/{name}/mcp``. Upgrade step 1004.
+      [thomlamb]
+
+    - Add a "Visible to" setting (``visible_to``): ``everyone`` by default, or
+      ``authenticated`` to hide the assistant from anonymous visitors and refuse
+      their proxy requests. Upgrade step 1005.
+      [thomlamb]
+
+    - Bump @imiobe/omnia-assistant-ui from 2.9.0 to 2.10.0. Its new ``tracing``
+      option (Langfuse traces posted to ``{apiServiceUrl}/traces``) stays off:
+      the proxy does not relay that path.
+      [thomlamb]
+
+    - Add a "Trace replies in Langfuse" setting (``tracing``, on by default):
+      the widget posts a trace of each reply to ``@@omnia-assistant-api/traces``,
+      which the proxy relays as it is to the Omnia gateway's ``/v1/traces``.
+      Upgrade step 1006.
+      [thomlamb]
+
 - imio.omnia.tinymce 2.0
 
     - Document the plone.meta tox environments in ``DEVELOP.rst``.
