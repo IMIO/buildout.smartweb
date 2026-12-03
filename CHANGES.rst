@@ -1,7 +1,9 @@
 1.6.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix the geolocation widget map centering on the default location: plone.formwidget.geolocation
+  is checked out at collective/plone.formwidget.geolocation#115 until it is released
+  [thomlamb]
 
 
 1.6.0 (2026-12-01)
