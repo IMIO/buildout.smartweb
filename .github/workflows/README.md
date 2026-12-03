@@ -2,10 +2,11 @@
 
 This repository uses GitHub Actions to build, publish, and deploy the SmartWeb Docker image across three environments: **dev**, **staging**, and **production**.
 
-All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rely on three external tools:
+All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rely on four external tools:
 
 - **Harbor** — Docker image registry
-- **Rundeck** — deployment orchestration
+- **Rundeck** — deployment orchestration (dev and production)
+- **ArgoCD** — Kubernetes staging deployment (GitOps)
 - **Mattermost** — notifications
 
 ---
@@ -21,7 +22,6 @@ flowchart TD
     E[push to main branch] -->|staging.yml| F[Build & push image :short_sha]
     F --> G[Test image :short_sha]
     G --> R[Tag image :staging]
-    R --> H[Deploy to staging via Rundeck]
     R --> S[Update k8s staging tag via ArgoCD repo]
 
     I[push a git tag] -->|prod.yml| J{quick release?\ntag ends with -quick}
@@ -128,7 +128,7 @@ sequenceDiagram
 
 **Skip condition:** same as `dev.yml` — zest.releaser commits are ignored.
 
-Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that image without building it again; only if the tests pass does `promote` add the `:staging` tags, so a failing image is never tagged nor deployed, and `prod.yml` never promotes it. Then it deploys twice: Rundeck deploys the staging VMs, and `IMIO/gha/k8s-update-tag` writes the commit's short SHA into `staging/common/values.yaml` of the ArgoCD repository, which ArgoCD rolls out to the Kubernetes staging.
+Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that image without building it again; only if the tests pass does `promote` add the `:staging` tags, so a failing image is never tagged nor deployed, and `prod.yml` never promotes it. Then `IMIO/gha/k8s-update-tag` writes the commit's short SHA as `image.tag` in `staging/common/values.yaml` of the ArgoCD repository, which ArgoCD rolls out to the Kubernetes staging.
 
 | Step | Action used |
 |------|-------------|
@@ -136,7 +136,6 @@ Builds the image once and pushes it as `:{short_sha}`. `tests.yml` tests that im
 | Test image | `tests.yml` |
 | Image and filesystem scans | `IMIO/gha/trivy-scan-notify@v7` |
 | Tag image | `IMIO/gha/tag-notify@v8` |
-| Deploy via Rundeck | `IMIO/gha/rundeck-notify@v7` |
 | Update k8s staging tag | `IMIO/gha/k8s-update-tag@v5` |
 
 **Image tags produced:**
@@ -174,10 +173,10 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 | `SMARTWEB_HARBOR_USERNAME` | all | Harbor login |
 | `SMARTWEB_HARBOR_PASSWORD` | all | Harbor password |
 | `SMARTWEB_MATTERMOST_WEBHOOK_URL` | all | Mattermost notification webhook |
-| `RUNDECK_URL` | all | Rundeck instance URL |
-| `SMARTWEB_RUNDECK_TOKEN` | all | Rundeck API token |
+| `RUNDECK_URL` | dev.yml, prod.yml, testharden.yml | Rundeck instance URL |
+| `SMARTWEB_RUNDECK_TOKEN` | dev.yml, prod.yml, testharden.yml | Rundeck API token |
 | `RUNDECK_DEPLOY_DEV_JOB_ID` | dev.yml | Rundeck job ID for dev deployment |
-| `RUNDECK_DEPLOY_STAGING_JOB_ID` | staging.yml, testharden.yml | Rundeck job ID for staging deployment |
+| `RUNDECK_DEPLOY_STAGING_JOB_ID` | testharden.yml | Rundeck job ID for staging deployment |
 | `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml | ArgoCD repository token name |
 | `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml | ArgoCD repository access token |
 | `SMARTWEB_ARGOCD_REPO_URL` | staging.yml | ArgoCD repository URL |
