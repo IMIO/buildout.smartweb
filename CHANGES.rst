@@ -1,6 +1,47 @@
 1.6.1 (unreleased)
 ------------------
 
+- imio.smartweb.core 2.1.1
+
+    - WEB-4547: Manage the image position of text sections
+      [thomlamb]
+
+    - WEB-4534: The "E-Guichet procedure" field of a procedure uses an AJAX Select2
+      widget. Type 3 characters or more to filter the procedures by title.
+      [boulch]
+
+    - Rework the drag & drop of page sections (SortableJS, replaces ``pat-sortable``):
+      a dedicated "Move" handle, every section collapsed to a compact card (title,
+      real width) while dragging, a visible drop placeholder, up / down arrow keys on
+      the handle, and a reload when the move cannot be saved (``@@reorder-section``
+      now answers 409 when the page is outdated). Sections of portal pages
+      (``PortalPage``) can no longer be reordered by drag & drop.
+      [thomlamb]
+
+    - The site search finds a page with the titles of its timestamped publications.
+      The search results do not show the timestamped publications section.
+      [boulch]
+
+    - Fix the "Error in section" message on a timestamped publications section
+      without publications. The section shows only its title.
+      [boulch]
+
+    - Add a ``show_description`` option on links (``BlockLink``), off by default, to
+      show the link description in the table and carousel views of a links section.
+      [thomlamb]
+
+    - Fix the category / topic never shown on events cards of the React agenda view:
+      since WEB-4234 (no ``fullobjects``) the agenda sends bare tokens, so the
+      ``@events`` endpoint now resolves the label (``card_category``) server-side,
+      sharing its logic with the events section.
+      [thomlamb]
+
+- imio.smartweb.locales 2.0.1
+
+    - Update translations: section move (drag / arrow keys), link block description,
+      entity website URL and SmartWeb site URL
+      [thomlamb]
+
 - imio.smartweb.common 2.0.1
 
     - Let collective.taxonomy's ``TaxonomySelectWidget`` run on z3c.form 6.2, which
