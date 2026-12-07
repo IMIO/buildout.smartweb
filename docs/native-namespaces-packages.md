@@ -1366,6 +1366,7 @@ the `plone` namespace
 ([blockers](native-namespaces-migration.md#blockers-for-plone-623)). Released
 as **4.0.0** on 2026-11-27 (sdist only, no wheel): `versions.cfg` pins it,
 no config checks it out any more, and `sources.cfg` no longer names it.
+4.0.1 (2026-12-07, default-location fix) is the current pin.
 
 What the pin costs, and what's left to do:
 [plone.formwidget.geolocation](plone-formwidget-geolocation.md).

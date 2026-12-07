@@ -1,22 +1,29 @@
-# plone.formwidget.geolocation: pinned to 4.0.0, without the faceted map refresh
+# plone.formwidget.geolocation: pinned to 4.0.1, without the faceted map refresh
 
 Part of the [native namespace migration](native-namespaces-migration.md)
 (WEB-4533). What changed in the package:
 [package details](native-namespaces-packages.md#ploneformwidgetgeolocation).
 
-Last updated: 2026-11-27.
+Last updated: 2026-12-07.
 
 ## Context
 
-On branch `plone62`, `versions.cfg` pins `plone.formwidget.geolocation = 4.0.0`,
-released on PyPI on 2026-11-27 (sdist only, no wheel). No config checks it out
-any more: `base.cfg` no longer lists it in `auto-checkout`, and `sources.cfg`
-no longer names it. Dev, CI and prod builds now all install the same egg.
+`versions.cfg` pins `plone.formwidget.geolocation = 4.0.1`, released on PyPI
+on 2026-12-07 (sdist only, no wheel). No config checks it out any more:
+`base.cfg` no longer lists it in `auto-checkout`, and `sources.cfg` no longer
+names it. Dev, CI and prod builds now all install the same egg. Branch
+`plone62`, read by buildout.directory, events and news, still pins 4.0.0.
 
 4.0.0 is collective `master` released: PEP 420 native namespaces, a src
 layout, imports from `plone.base` instead of `Products.CMFPlone`, Plone 6.2
 only. Apart from that, it only adds translations and lint fixes: its bundle is
 still built from pat-leaflet 2.2.0, like 3.0.7's.
+
+4.0.1 only adds the default-location fix
+([#115](https://github.com/collective/plone.formwidget.geolocation/pull/115)):
+the map and marker are centred on the default location when adding a content.
+Its bundle is still built from pat-leaflet 2.2.0, and no file of its sdist
+mentions `leaflet.refresh` (checked 2026-12-07).
 
 ## History
 
@@ -27,6 +34,8 @@ still built from pat-leaflet 2.2.0, like 3.0.7's.
 | 2023-12 | `13c4edd` (WEB-4028) | iMio fork `fix-geosearch` restored: "We must wait for Patternslib/pat-leaflet#36" |
 | 2026-11-16 | `9c53097` (WEB-4533) | Switched to collective `master`, "waiting to version 4.0.0" |
 | 2026-11-27 | WEB-4533 | 4.0.0 pinned, no longer checked out |
+| 2026-12-03 | `cae0b16` | Checked out at collective#115 (default location centers map) |
+| 2026-12-07 | | 4.0.1 pinned, no longer checked out |
 
 **The WEB-4028 fix, still missing upstream:** the iMio fork `fix-geosearch`
 is 3.0.6 plus a JS bundle built from `affinitic/pat-leaflet@refresh-geojson`
