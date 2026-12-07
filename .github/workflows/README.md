@@ -6,7 +6,7 @@ All workflows run on self-hosted runners labelled `gha-runners-smartweb` and rel
 
 - **Harbor** — Docker image registry
 - **Rundeck** — deployment orchestration (dev and production)
-- **ArgoCD** — Kubernetes staging deployment (GitOps)
+- **ArgoCD** — Kubernetes staging and production deployment (GitOps)
 - **Mattermost** — notifications
 
 ---
@@ -27,6 +27,8 @@ flowchart TD
     I[push a git tag] -->|prod.yml| J{quick release?\ntag ends with -quick}
     J -- No --> K[Schedule deploy\nnext day at 3:00 AM]
     J -- Yes --> L[Deploy immediately]
+    I -->|prod.yml| M[Tag image :git tag]
+    M --> N[Update k8s prod tag via ArgoCD repo\nimmediately, quick or not]
 
     style K fill:#f5a623,color:#000
     style L fill:#7ed321,color:#000
@@ -87,6 +89,8 @@ flowchart LR
 **Standard release** (`just release` → tag `X.Y.Z`): production is updated overnight, during low-traffic hours.
 
 **Quick release** (`just release` → tag `X.Y.Z-quick`): use this only for **urgent hotfixes** that cannot wait until the next morning. Production is deployed right away.
+
+The `-quick` suffix only changes the Rundeck (Puppet) deploy: Kubernetes production is updated as soon as the tag is pushed, for every release.
 
 ---
 
@@ -161,6 +165,18 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 
 **Quick release flag:** if the tag ends with `-quick` (e.g. `1.5.29-quick`), `quick_release` is set to `true` and the deployment happens immediately. Otherwise, Rundeck schedules it for the next day at 3:00 AM.
 
+**Kubernetes:** the `deploy-on-k8s` job, beside the shared workflow, tags `:staging` as `:{git tag}` and writes that tag as `image.tag` in `prod/common/values.yaml` of the ArgoCD repository, which ArgoCD rolls out right away. The shared workflow only sets `:latest`, which does not change from one release to the next, so ArgoCD would not roll it out. The job runs only on a tag ref: a manual run from a branch deploys nothing to Kubernetes.
+
+| Step | Action used |
+|------|-------------|
+| Tag `:latest`, deploy via Rundeck | `IMIO/gha-workflows/.github/workflows/promote-staging-to-production.yml@v1` |
+| Tag `:{git tag}` | `IMIO/gha/tag-notify@v8` |
+| Update k8s production tag | `IMIO/gha/k8s-update-tag@v5` |
+
+**Image tags produced:**
+- `:latest`
+- `:{git tag}` (e.g. `:1.5.29`, `:1.5.29-quick`)
+
 ---
 
 ## Secrets and variables reference
@@ -177,9 +193,9 @@ This workflow does **not** rebuild the image. It promotes the already-validated 
 | `SMARTWEB_RUNDECK_TOKEN` | dev.yml, prod.yml, testharden.yml | Rundeck API token |
 | `RUNDECK_DEPLOY_DEV_JOB_ID` | dev.yml | Rundeck job ID for dev deployment |
 | `RUNDECK_DEPLOY_STAGING_JOB_ID` | testharden.yml | Rundeck job ID for staging deployment |
-| `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml | ArgoCD repository token name |
-| `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml | ArgoCD repository access token |
-| `SMARTWEB_ARGOCD_REPO_URL` | staging.yml | ArgoCD repository URL |
+| `SMARTWEB_ARGOCD_TOKEN_NAME` | staging.yml, prod.yml | ArgoCD repository token name |
+| `SMARTWEB_ARGOCD_ACCESS_TOKEN` | staging.yml, prod.yml | ArgoCD repository access token |
+| `SMARTWEB_ARGOCD_REPO_URL` | staging.yml, prod.yml | ArgoCD repository URL |
 
 ### Repository variables
 

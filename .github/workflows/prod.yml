@@ -25,3 +25,29 @@ jobs:
       registry_password: ${{ secrets.SMARTWEB_HARBOR_PASSWORD }}
       rundeck_url: ${{ secrets.RUNDECK_URL }}
       rundeck_token: ${{ secrets.SMARTWEB_RUNDECK_TOKEN }}
+  # The shared workflow above only tags :latest and schedules the Rundeck (Puppet) deploy.
+  # k8s needs a tag that changes with each release, so tag :staging as :<git tag> and deploy that.
+  deploy-on-k8s:
+    if: github.ref_type == 'tag'
+    environment: production
+    runs-on: gha-runners-smartweb
+    steps:
+      - name: Tag and notify
+        uses: IMIO/gha/tag-notify@v8
+        with:
+          IMAGE_NAME: ${{ vars.IMAGE_NAME }}
+          IMAGE_TAG: ${{ vars.IMAGE_TAG_STAGING }}
+          NEW_IMAGE_TAGS: ${{ github.ref_name }}
+          REGISTRY_URL: ${{ secrets.HARBOR_URL }}
+          REGISTRY_USERNAME: ${{ secrets.SMARTWEB_HARBOR_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.SMARTWEB_HARBOR_PASSWORD }}
+          MATTERMOST_WEBHOOK_URL: ${{ secrets.SMARTWEB_MATTERMOST_WEBHOOK_URL }}
+      - name: Update Kubernetes tag in production
+        uses: IMIO/gha/k8s-update-tag@v5
+        with:
+          TAG: ${{ github.ref_name }}
+          REPO_TOKEN_NAME: ${{ secrets.SMARTWEB_ARGOCD_TOKEN_NAME }}
+          REPO_ACCESS_TOKEN: ${{ secrets.SMARTWEB_ARGOCD_ACCESS_TOKEN }}
+          REPO_URL: ${{ secrets.SMARTWEB_ARGOCD_REPO_URL }}
+          TARGET_BRANCH: main
+          VALUES_FILE_PATH: prod/common/values.yaml
