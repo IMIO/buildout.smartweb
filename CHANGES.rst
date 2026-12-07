@@ -1,6 +1,27 @@
 1.6.1 (unreleased)
 ------------------
 
+- imio.smartweb.common 2.0.1
+
+    - Let collective.taxonomy's ``TaxonomySelectWidget`` run on z3c.form 6.2, which
+      SmartWeb pins for the collective.autopublishing control panel. z3c.form 6.2
+      computes ``selectedItems`` and ``notselectedItems`` in read-only properties,
+      which collective.taxonomy 4.0.0 still assigns in ``update()``: every view and
+      form with a taxonomy field failed with ``AttributeError: property
+      'selectedItems' of 'TaxonomySelectWidget' object has no setter``. Only that
+      widget now accepts, and drops, the assignment; z3c.form's own widgets stay as
+      6.2 made them.
+      [boulch]
+
+    - ``ban_physicalpath`` can ban through the invalidation proxy of the cloud-vinyl
+      operator (Kubernetes), with ``CACHING_SERVERS_TYPE=cloud-vinyl``. That proxy
+      wants a ban expression, not a path with a ``Host`` header: Plone now sends
+      ``POST /ban`` with a single ``obj.http.x-url`` regex. The regex matches the page and
+      what is under it in the site, as Traefik's Virtual Host Monster URL. The
+      proxy sends it to every cache pod. Without the variable, the bans go to the
+      Puppet Varnish as before.
+      [remdub]
+
 - Fix the geolocation widget map centering on the default location:
   plone.formwidget.geolocation 4.0.1
   [thomlamb]
