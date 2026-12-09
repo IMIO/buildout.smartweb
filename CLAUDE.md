@@ -32,7 +32,7 @@ when iterating on the React webcomponents; use plain `just start` otherwise.
 - `versions.cfg` — Local version pins (overrides Plone's upstream pins)
 
 `versions.cfg` and `sources.cfg` are also extended by buildout.directory, buildout.events and buildout.news, through
-raw GitHub URLs on the `plone62` branch, not `main`: a change on `main` reaches them only once `plone62` gets it too.
+raw GitHub URLs on `main`: a change pushed to `main` reaches their next build.
 `sources.cfg` only lists packages that one of these four buildouts auto-checks out.
 
 ## Source packages (src/)
