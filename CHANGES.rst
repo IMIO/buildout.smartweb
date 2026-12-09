@@ -1,4 +1,4 @@
-1.6.2 (unreleased)
+1.6.2 (2026-12-09)
 ------------------
 
 - imio.smartweb.common 2.0.2
