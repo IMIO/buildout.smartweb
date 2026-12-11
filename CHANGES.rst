@@ -1,7 +1,30 @@
 1.6.3 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- imio.smartweb.common 2.0.3
+
+    - WEB-4549 : Cookie banner: give the focus to the banner itself instead of the
+      "Accept all" button when it opens. Screen readers now read the explanation
+      first (``role="region"``, ``aria-label``, ``aria-describedby``), Enter no
+      longer accepts all cookies, and the three choices stay on an equal footing.
+      [thomlamb]
+
+- imio.smartweb.core 2.1.3
+
+    - WEB-4550: The "State > Advanced" form (``content_status_history``) shows the
+      dates of the item, and saves a typed date in the server's time zone, as the
+      edit form does: plone.app.content 5.0.1 read it as UTC, one hour late in
+      Brussels. An emptied date is cleared; a date left as shown is not copied to
+      the sub-items. Remove the override once plone.app.content fixes it.
+      [boulch]
+
+    - Minisite: render the "Go to ..." link (``.to-portal``) a second time, at the
+      end of the menu panel (``a.to-portal-menu``, after the menu list: it is not a
+      section of the minisite). It is hidden by default; the theme shows it on
+      mobile instead of the bar above the header, which pushed the logo over the
+      menu. On mobile, ``#header-actions`` is moved into the panel before this
+      link, which stays last.
+      [thomlamb]
 
 
 1.6.2 (2026-12-09)
