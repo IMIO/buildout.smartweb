@@ -9,6 +9,13 @@
       longer accepts all cookies, and the three choices stay on an equal footing.
       [thomlamb]
 
+- imio.smartweb.core 2.1.4
+
+    - ``get_json`` reuses one HTTP session per thread: calls to the news, agenda
+      and directory keep their connection open, instead of paying DNS, TCP and TLS
+      on each call. The session stores no cookie.
+      [remdub]
+
 - imio.smartweb.core 2.1.3
 
     - WEB-4550: The "State > Advanced" form (``content_status_history``) shows the
