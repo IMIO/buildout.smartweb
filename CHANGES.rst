@@ -1,5 +1,5 @@
-1.6.3 (unreleased)
-------------------
+1.6.3-quick (2026-12-15)
+------------------------
 
 - Plone 6.2.4: security fixes of Plone Security Hotfix 20261215 (CMFPlone, CMFEditions,
   CMFDiffTool, plone.app.standardtiles, plone.tiles, plone.app.portlets, plone.app.event,
