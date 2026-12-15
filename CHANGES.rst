@@ -1,6 +1,11 @@
 1.6.3 (unreleased)
 ------------------
 
+- imio.smartweb.locales 2.0.2
+
+    - Add translations for the ``@@undo-transactions`` view (imio.smartweb.core)
+      [remdub]
+
 - imio.smartweb.common 2.0.3
 
     - WEB-4549 : Cookie banner: give the focus to the banner itself instead of the
@@ -8,6 +13,12 @@
       first (``role="region"``, ``aria-label``, ``aria-describedby``), Enter no
       longer accepts all cookies, and the three choices stay on an equal footing.
       [thomlamb]
+
+- imio.smartweb.core 2.1.5
+
+    - WEB-4506 : Add an ``@@undo-transactions`` view (Site Setup configlet, + upgrade step) so that
+      Plone Managers can undo ZODB transactions without a Zope root account.
+      [remdub]
 
 - imio.smartweb.core 2.1.4
 
