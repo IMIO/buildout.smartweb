@@ -1,12 +1,12 @@
-FROM harbor.imio.be/common/plone-base:6.2.3 AS builder
+FROM harbor.imio.be/common/plone-base:6.2.4 AS builder
 
 LABEL maintainer="Benoît Suttor <benoit.suttor@imio.be>"
 ENV PIP=26.3 \
-  ZC_BUILDOUT=6.0.2 \
+  ZC_BUILDOUT=6.1.0 \
   SETUPTOOLS=84.2.1 \
   WHEEL=0.48.0 \
   PLONE_MAJOR=6.2 \
-  PLONE_VERSION=6.2.3 \
+  PLONE_VERSION=6.2.4 \
   PY_SPY=0.4.0
 
 # hadolint ignore=DL3008
@@ -40,13 +40,13 @@ COPY --chown=imio scripts /plone/scripts
 RUN su -c "buildout -c prod.cfg -t 30 -N" -s /bin/sh imio
 
 
-FROM harbor.imio.be/common/plone-base:6.2.3
+FROM harbor.imio.be/common/plone-base:6.2.4
 ENV PIP=26.3 \
-  ZC_BUILDOUT=6.0.2 \
+  ZC_BUILDOUT=6.1.0 \
   SETUPTOOLS=84.2.1 \
   WHEEL=0.48.0 \
   PLONE_MAJOR=6.2 \
-  PLONE_VERSION=6.2.3 \
+  PLONE_VERSION=6.2.4 \
   HOSTNAME_HOST=local \
   PROJECT_ID=smartweb \
   PLONE_EXTENSION_IDS=plone.app.caching:default,plonetheme.barceloneta:default,imio.smartweb.policy:default \
@@ -81,8 +81,10 @@ COPY --chown=imio --from=builder /plone .
 COPY --from=builder /usr/local/lib/python3.14/dist-packages /usr/local/lib/python3.14/dist-packages
 COPY --chown=imio docker-initialize.py docker-entrypoint.sh /
 
+# hadolint ignore=DL3066
 USER imio
 EXPOSE 8080
+# hadolint ignore=DL3025
 HEALTHCHECK --interval=15s --timeout=10s --start-period=20s --retries=5 \
   CMD wget -q http://127.0.0.1:8080/ok -O - | grep OK || exit 1
 
