@@ -1,6 +1,11 @@
 1.6.3 (unreleased)
 ------------------
 
+- Plone 6.2.4: security fixes of Plone Security Hotfix 20261215 (CMFPlone, CMFEditions,
+  CMFDiffTool, plone.app.standardtiles, plone.tiles, plone.app.portlets, plone.app.event,
+  plone.protect, AccessControl)
+  [thomlamb]
+
 - imio.smartweb.locales 2.0.2
 
     - Add translations for the ``@@undo-transactions`` view (imio.smartweb.core)

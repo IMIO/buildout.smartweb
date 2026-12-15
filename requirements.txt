@@ -1,1 +1,1 @@
--r https://dist.plone.org/release/6.2.3/requirements.txt
+-r https://dist.plone.org/release/6.2.4/requirements.txt
