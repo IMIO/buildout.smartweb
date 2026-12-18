@@ -1,7 +1,10 @@
 1.6.4 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- WEB-4554 : plone.observability 2.1.0, no longer checked out from a fork: a ``gc.pause``
+  span fills the gap a long garbage collection leaves in a trace, and Plone pages get their
+  ``viewletmanager`` and ``viewlet`` spans
+  [remdub]
 
 
 1.6.3-quick (2026-12-15)
