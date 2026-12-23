@@ -93,8 +93,8 @@ checkout.
 
 ## Docs
 
-- `.github/workflows/README.md` — CI/CD (which branch builds and deploys which image; Harbor, Rundeck, ArgoCD) and
-  the release process, `-quick` tags included. Read before changing a workflow or releasing.
+- `.github/workflows/README.md` — CI/CD (which branch builds and deploys which image; Harbor, ArgoCD) and
+  the release process. Read before changing a workflow or releasing.
 - `docs/native-namespaces-migration.md` — PEP 420 native namespace migration for Plone 6.2: status per package and
   the recipe to migrate one (per-package details in `docs/native-namespaces-packages.md`). Read when a package breaks
   on `pkg_resources` or an old-style namespace, or before changing the pin or checkout of a migrated package.
