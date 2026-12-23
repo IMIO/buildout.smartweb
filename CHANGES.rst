@@ -1,7 +1,20 @@
 1.6.5 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- pas.plugins.kimug 2.0.1
+
+    - Support Plone 6.2 / Python >=3.11 only
+      [remdub]
+
+    - WEB-4556 : Fix the settings check of the control panel, which reported an
+      error when the Keycloak client has a relative redirect URI
+      (``/acl_users/oidc/callback``): resolve it against the root URL of the client,
+      as Keycloak does. Name the plugin in the logged error.
+      [remdub]
+
+    - WEB-4557 : Import the members of every group listed in ``allowed_groups`` with
+      ``@@keycloak_users``. Only the first group found in Keycloak was imported.
+      [remdub]
 
 
 1.6.4 (2026-12-21)
